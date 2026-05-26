@@ -1,0 +1,33 @@
+{
+  "features": [
+    "gpa",
+    "gpa_previous_semester",
+    "attendance_rate",
+    "assignment_submission_rate",
+    "late_submission_rate",
+    "grade_trend_slope",
+    "exam_scores_avg",
+    "lms_logins_per_week",
+    "forum_posts_per_week",
+    "avg_session_duration_min",
+    "login_time_variance_hours",
+    "library_visits_per_week",
+    "dining_swipes_per_week",
+    "gym_visits_per_week",
+    "club_participation_count",
+    "campus_events_attended",
+    "peer_interaction_score",
+    "avg_email_response_hours",
+    "counseling_visits_semester",
+    "academic_advisor_meetings",
+    "financial_stress_flag",
+    "recent_life_event_flag",
+    "gpa_delta",
+    "digital_engagement_score",
+    "physical_engagement_score",
+    "social_engagement_score",
+    "submission_health",
+    "communication_score"
+  ],
+  "n_features": 28
+}

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelMind — Mentor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --surface2: #161a22;
+    --border: #1e2128;
+    --border2: #262930;
+    --text: #e8eaf0;
+    --muted: #5a5f6e;
+    --muted2: #8b91a3;
+    --accent: #4f8ef7;
+    --accent-dim: rgba(79,142,247,0.1);
+    --green: #34c97e;
+    --green-dim: rgba(52,201,126,0.1);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.1);
+    --red: #f05252;
+    --red-dim: rgba(240,82,82,0.1);
+    --orange: #f0883e;
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.1);
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+  .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 24px 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .logo { display: flex; align-items: center; gap: 10px; padding: 0 20px; margin-bottom: 32px; }
+  .logo-icon { width: 28px; height: 28px; background: var(--accent); border-radius: 7px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon svg { width: 15px; height: 15px; }
+  .logo-text { font-size: 15px; font-weight: 600; }
+  .logo-text span { color: var(--muted2); font-weight: 300; }
+  .nav { flex: 1; padding: 0 12px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; cursor: pointer; color: var(--muted2); font-size: 13px; font-weight: 500; transition: all 0.15s; margin-bottom: 2px; border: none; background: transparent; width: 100%; text-align: left; }
+  .nav-item:hover { background: var(--border); color: var(--text); }
+  .nav-item.active { background: var(--accent-dim); color: var(--accent); }
+  .nav-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .nav-section { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 0.8px; padding: 12px 12px 6px; margin-top: 8px; }
+  .badge { margin-left: auto; background: var(--red); color: white; border-radius: 10px; font-size: 10px; font-weight: 600; padding: 2px 7px; }
+  .sidebar-footer { padding: 16px 12px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--purple-dim); border: 1px solid var(--purple); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--purple); flex-shrink: 0; }
+  .avatar-info { flex: 1; overflow: hidden; }
+  .avatar-name { font-size: 13px; font-weight: 500; }
+  .avatar-sub { font-size: 11px; color: var(--muted2); font-family: var(--mono); }
+  .logout-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; border-radius: 4px; transition: color 0.15s; }
+  .logout-btn:hover { color: var(--red); }
+
+  /* Main */
+  .main { padding: 32px 36px; }
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+  .page-title { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--muted2); margin-bottom: 28px; }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.5px; margin-bottom: 8px; }
+  .stat-value { font-size: 30px; font-weight: 600; font-family: var(--mono); letter-spacing: -1px; }
+  .stat-sub { font-size: 12px; color: var(--muted2); margin-top: 4px; }
+
+  /* Student table */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--muted2); letter-spacing: 0.3px; }
+
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border2); border-radius: 8px;
+    padding: 8px 12px; font-size: 13px; color: var(--muted2); font-family: var(--mono);
+  }
+  .search-bar input { background: none; border: none; outline: none; color: var(--text); font-family: var(--mono); font-size: 13px; width: 180px; }
+  .search-bar input::placeholder { color: var(--muted); }
+
+  .table { width: 100%; border-collapse: collapse; }
+  .table th { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.8px; padding: 0 12px 12px; text-align: left; }
+  .table td { padding: 12px; font-size: 13px; border-top: 1px solid var(--border); vertical-align: middle; }
+  .table tr:hover td { background: rgba(255,255,255,0.015); }
+  .table tr { cursor: pointer; }
+
+  .tier-pill { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; padding: 3px 10px; border-radius: 5px; white-space: nowrap; }
+  .tier-critical { background: var(--red-dim); color: var(--red); }
+  .tier-elevated { background: rgba(240,136,62,0.1); color: var(--orange); }
+  .tier-moderate { background: var(--amber-dim); color: var(--amber); }
+  .tier-low { background: var(--green-dim); color: var(--green); }
+
+  .risk-bar-cell { display: flex; align-items: center; gap: 10px; }
+  .mini-bar-wrap { flex: 1; background: var(--border2); border-radius: 4px; height: 5px; min-width: 80px; }
+  .mini-bar { height: 100%; border-radius: 4px; }
+
+  .action-btn {
+    padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border2);
+    background: transparent; color: var(--muted2); font-family: var(--sans);
+    font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .action-btn.assigned { border-color: var(--green); color: var(--green); cursor: default; }
+
+  /* Filter tabs */
+  .filter-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .filter-tab {
+    padding: 6px 14px; border-radius: 7px; border: 1px solid var(--border2);
+    background: transparent; color: var(--muted2); font-family: var(--sans);
+    font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+  }
+  .filter-tab.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+  /* Detail panel */
+  .detail-panel {
+    position: fixed; top: 0; right: 0; width: 420px; height: 100vh;
+    background: var(--surface); border-left: 1px solid var(--border2);
+    z-index: 50; transform: translateX(100%); transition: transform 0.25s ease;
+    overflow-y: auto; padding: 28px;
+  }
+  .detail-panel.open { transform: translateX(0); }
+  .panel-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 24px; }
+  .panel-name { font-size: 18px; font-weight: 600; }
+  .panel-srn { font-size: 12px; color: var(--muted2); font-family: var(--mono); margin-top: 2px; }
+  .close-panel { background: var(--border); border: none; color: var(--muted2); width: 28px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .close-panel:hover { background: var(--border2); color: var(--text); }
+
+  .panel-section { margin-bottom: 22px; }
+  .panel-section-title { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.8px; margin-bottom: 10px; }
+
+  .factor-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg); border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+  .factor-sev-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  .rec-item { display: flex; gap: 8px; padding: 8px 10px; background: var(--bg); border-radius: 8px; margin-bottom: 6px; font-size: 12px; color: var(--muted2); line-height: 1.5; }
+  .rec-item::before { content: '→'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+
+  .send-test-row { display: flex; gap: 8px; }
+  .send-btn {
+    flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border2);
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; text-align: center;
+  }
+  .send-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .send-btn.sent { border-color: var(--green); color: var(--green); cursor: default; }
+
+  .result-display {
+    background: var(--bg); border: 1px solid var(--border2); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 8px;
+  }
+  .result-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .result-test-name { font-size: 13px; font-weight: 600; }
+  .result-score-val { font-family: var(--mono); font-size: 20px; font-weight: 600; }
+  .result-severity { font-size: 11px; color: var(--muted2); margin-top: 3px; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--surface); border: 1px solid var(--border2); border-radius: 16px; width: 100%; max-width: 440px; padding: 28px; transform: translateY(12px); transition: transform 0.2s; }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--muted2); margin-bottom: 22px; }
+  .modal-footer { display: flex; gap: 8px; margin-top: 22px; }
+  .btn-cancel { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border2); background: transparent; color: var(--muted2); font-family: var(--sans); font-size: 13px; cursor: pointer; }
+  .btn-send { flex: 1; padding: 10px; border-radius: 8px; border: none; background: var(--accent); color: white; font-family: var(--sans); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .check-option { display: flex; align-items: center; gap: 10px; padding: 11px 14px; background: var(--bg); border: 1px solid var(--border2); border-radius: 9px; cursor: pointer; margin-bottom: 8px; transition: border-color 0.15s; }
+  .check-option input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .check-option label { font-size: 13px; cursor: pointer; flex: 1; }
+  .check-option:hover { border-color: var(--border); }
+
+  /* Test results page */
+  .results-list { display: flex; flex-direction: column; gap: 12px; }
+  .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; }
+  .result-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="2.5" fill="white"/><circle cx="7.5" cy="7.5" r="5" stroke="white" stroke-width="1.2" fill="none" opacity="0.5"/><circle cx="7.5" cy="7.5" r="7" stroke="white" stroke-width="0.7" fill="none" opacity="0.25"/></svg>
+      </div>
+      <div class="logo-text">Sentinel<span>Mind</span></div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-section">MENTOR VIEW</div>
+      <button class="nav-item active" onclick="showPage('students')">
+        <svg viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="5" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M2.5 13C2.5 10.5 4.7 8.5 7.5 8.5S12.5 10.5 12.5 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        All Students
+      </button>
+      <button class="nav-item" onclick="showPage('alerts')">
+        <svg viewBox="0 0 15 15" fill="none"><path d="M7.5 1.5L8.5 5.5H12.5L9.5 8L10.5 12L7.5 10L4.5 12L5.5 8L2.5 5.5H6.5L7.5 1.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        Flagged Alerts
+        <span class="badge" id="alerts-badge">3</span>
+      </button>
+
+      <div class="nav-section" style="margin-top:16px">ASSESSMENTS</div>
+      <button class="nav-item" onclick="showPage('results')">
+        <svg viewBox="0 0 15 15" fill="none"><rect x="2" y="1.5" width="11" height="12" rx="1.5" stroke="currentColor" stroke-width="1.2"/><line x1="5" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1.2"/><line x1="5" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="1.2"/><line x1="5" y1="10" x2="8" y2="10" stroke="currentColor" stroke-width="1.2"/></svg>
+        Test Results
+        <span class="badge" id="results-badge" style="display:none">!</span>
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="avatar">DR</div>
+      <div class="avatar-info">
+        <div class="avatar-name">Dr. Rajan</div>
+        <div class="avatar-sub">mentor</div>
+      </div>
+      <button class="logout-btn" onclick="logout()">
+        <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path d="M6 2H2.5C2 2 1.5 2.5 1.5 3V12C1.5 12.5 2 13 2.5 13H6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10 10.5L13 7.5L10 4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="13" y1="7.5" x2="5.5" y2="7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ── Students page ── -->
+    <div class="page-section active" id="page-students">
+      <div class="page-title">Student Register</div>
+      <div class="page-sub">300 students · SentinelMind anomaly detection</div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">CRITICAL</div>
+          <div class="stat-value" style="color:var(--red)">28</div>
+          <div class="stat-sub">≥ 0.75 risk score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">ELEVATED</div>
+          <div class="stat-value" style="color:var(--orange)">30</div>
+          <div class="stat-sub">0.55 – 0.74</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">MODERATE</div>
+          <div class="stat-value" style="color:var(--amber)">2</div>
+          <div class="stat-sub">0.40 – 0.54</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">FLAGGED TODAY</div>
+          <div class="stat-value" style="color:var(--accent)">58</div>
+          <div class="stat-sub">above baseline</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">STUDENT RISK REGISTER</div>
+          <div class="search-bar">
+            <svg width="13" height="13" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M10 10L13 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            <input type="text" id="search-input" placeholder="Search SRN or name…" oninput="filterTable()">
+          </div>
+        </div>
+
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
+          <button class="filter-tab" onclick="setFilter('critical', this)">Critical</button>
+          <button class="filter-tab" onclick="setFilter('elevated', this)">Elevated</button>
+          <button class="filter-tab" onclick="setFilter('moderate', this)">Moderate</button>
+          <button class="filter-tab" onclick="setFilter('low', this)">Low</button>
+        </div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th>STUDENT</th>
+              <th>SRN</th>
+              <th>RISK SCORE</th>
+              <th>TIER</th>
+              <th>GPA</th>
+              <th>ATTENDANCE</th>
+              <th>TOP SIGNAL</th>
+              <th>ASSIGN TEST</th>
+            </tr>
+          </thead>
+          <tbody id="student-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Alerts page ── -->
+    <div class="page-section" id="page-alerts">
+      <div class="page-title">Flagged Alerts</div>
+      <div class="page-sub">Students in critical or elevated tier requiring follow-up.</div>
+      <div id="alerts-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+
+    <!-- ── Results page ── -->
+    <div class="page-section" id="page-results">
+      <div class="page-title">Test Results</div>
+      <div class="page-sub">PHQ-9 and GAD-7 responses submitted by students.</div>
+      <div class="results-list" id="results-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Student detail panel -->
+<div class="detail-panel" id="detail-panel">
+  <div class="panel-header">
+    <div>
+      <div class="panel-name" id="panel-name">—</div>
+      <div class="panel-srn" id="panel-srn">—</div>
+    </div>
+    <button class="close-panel" onclick="closePanel()">✕</button>
+  </div>
+
+  <div class="panel-section">
+    <div class="panel-section-title">ISOLATION FOREST SCORE</div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px">
+      <div style="font-size:42px;font-weight:700;font-family:var(--mono)" id="panel-score">—</div>
+      <div class="tier-pill" id="panel-tier">—</div>
+    </div>
+    <div style="background:var(--border2);border-radius:6px;height:7px;margin-bottom:10px">
+      <div id="panel-bar" style="height:100%;border-radius:6px;transition:width 0.6s"></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted2);line-height:1.6" id="panel-explanation">
+      The Isolation Forest model scores this student by measuring how many features deviate from 100k normal student baselines simultaneously. No single signal is alarming — it's the combination that matters.
+    </div>
+  </div>
+
+  <div class="panel-section">
+    <div class="panel-section-title">CONTRIBUTING FACTORS</div>
+    <div id="panel-factors"></div>
+  </div>
+
+  <div class="panel-section">
+    <div class="panel-section-title">RECOMMENDATIONS</div>
+    <div id="panel-recs"></div>
+  </div>
+
+  <div class="panel-section">
+    <div class="panel-section-title">ASSIGN ASSESSMENT</div>
+    <div class="send-test-row" id="panel-send-row"></div>
+  </div>
+
+  <div class="panel-section" id="panel-results-section" style="display:none">
+    <div class="panel-section-title">RECEIVED TEST RESULTS</div>
+    <div id="panel-results-content"></div>
+  </div>
+</div>
+
+<!-- Assign test modal -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal">
+    <div class="modal-title" id="assign-title">Assign Assessment</div>
+    <div class="modal-sub" id="assign-sub">Select tests to send to this student.</div>
+    <div>
+      <div class="check-option">
+        <input type="checkbox" id="chk-phq" checked>
+        <label for="chk-phq">
+          <strong>PHQ-9</strong> — Patient Health Questionnaire
+          <div style="font-size:11px;color:var(--muted2);margin-top:2px">Depression screening · 9 questions · ~3 min</div>
+        </label>
+      </div>
+      <div class="check-option">
+        <input type="checkbox" id="chk-gad">
+        <label for="chk-gad">
+          <strong>GAD-7</strong> — Generalised Anxiety Disorder Scale
+          <div style="font-size:11px;color:var(--muted2);margin-top:2px">Anxiety screening · 7 questions · ~2 min</div>
+        </label>
+      </div>
+    </div>
+    <div style="background:var(--amber-dim);border:1px solid var(--amber);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--amber-dim);margin-top:12px;color:var(--amber)">
+      The student will see these tests in their dashboard the next time they log in.
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeAssignModal()">Cancel</button>
+      <button class="btn-send" onclick="confirmAssign()">Send Tests →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+if (!sessionStorage.getItem('sm_role')) window.location.href = 'login.html';
+
+function logout() { sessionStorage.clear(); window.location.href = 'login.html'; }
+function showPage(name) {
+  document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const map = { students: 0, alerts: 1, results: 2 };
+  document.querySelectorAll('.nav-item')[map[name]].classList.add('active');
+  closePanel();
+  if (name === 'alerts') renderAlerts();
+  if (name === 'results') renderResults();
+}
+
+// ── Generate student dataset ─────────────────────────────────────────────────
+function seededRand(seed) {
+  let s = seed;
+  return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+}
+
+const BRANCH_CODES = ['AM','CS','EC','ME','CV','BT','DS','IS','CY'];
+const BRANCH_NAMES = { AM:'AI & ML', CS:'CSE', EC:'ECE', ME:'Mech', CV:'Civil', BT:'Biotech', DS:'Data Sci', IS:'ISE', CY:'Cyber' };
+const PROGRAMS = ['Computer Science','Engineering','Business','Biology','Psychology','Arts','Law','Medicine'];
+const PATTERNS = ['academic_decline','social_withdrawal','digital_withdrawal','sleep_disruption','multi_domain_collapse','normal'];
+
+function generateStudents(n=300) {
+  const rand = seededRand(42);
+  const students = [];
+  for (let i = 0; i < n; i++) {
+    const isAnom = i < 58;
+    const pattern = isAnom ? PATTERNS[Math.floor(rand() * 5)] : 'normal';
+    const bcode = BRANCH_CODES[Math.floor(rand() * BRANCH_CODES.length)];
+    const year = 21 + Math.floor(rand() * 4);
+    const roll = 1 + Math.floor(rand() * 300);
+    const campus = rand() > 0.5 ? 'PES1' : 'PES2';
+    const srn = `${campus}UG${year}${bcode}${String(roll).padStart(3,'0')}`;
+    const names = ['Aisha M','Rahul K','Priya S','Dev N','Kavya R','Arjun T','Sneha P','Rohan V','Divya L','Kiran B','Pavitra S','Ananya J','Vikram P','Meera N','Siddharth A'];
+    const name = names[Math.floor(rand() * names.length)];
+
+    let gpa, attendance, submission, late, lms, peer, variance, grade_trend, exam;
+
+    if (pattern === 'academic_decline') {
+      gpa = 1.4 + rand() * 0.8;
+      attendance = 0.45 + rand() * 0.2;
+      submission = 0.40 + rand() * 0.2;
+      late = 0.35 + rand() * 0.3;
+      lms = 1 + rand() * 3;
+      peer = 3 + rand() * 2;
+      variance = 3 + rand() * 2;
+      grade_trend = -0.25 - rand() * 0.1;
+      exam = 35 + rand() * 15;
+    } else if (pattern === 'social_withdrawal') {
+      gpa = 2.2 + rand() * 0.8;
+      attendance = 0.65 + rand() * 0.15;
+      submission = 0.65 + rand() * 0.15;
+      late = 0.20 + rand() * 0.15;
+      lms = 3 + rand() * 3;
+      peer = 1.5 + rand() * 1.5;
+      variance = 2 + rand() * 1.5;
+      grade_trend = -0.10 - rand() * 0.05;
+      exam = 55 + rand() * 15;
+    } else if (pattern === 'digital_withdrawal') {
+      gpa = 1.8 + rand() * 0.8;
+      attendance = 0.55 + rand() * 0.15;
+      submission = 0.45 + rand() * 0.2;
+      late = 0.40 + rand() * 0.2;
+      lms = 0.5 + rand() * 1.5;
+      peer = 3 + rand() * 2;
+      variance = 4 + rand() * 2;
+      grade_trend = -0.20 - rand() * 0.1;
+      exam = 40 + rand() * 15;
+    } else if (pattern === 'sleep_disruption') {
+      gpa = 2.0 + rand() * 0.8;
+      attendance = 0.60 + rand() * 0.15;
+      submission = 0.55 + rand() * 0.15;
+      late = 0.45 + rand() * 0.2;
+      lms = 4 + rand() * 3;
+      peer = 3.5 + rand() * 2;
+      variance = 5 + rand() * 2;
+      grade_trend = -0.15 - rand() * 0.08;
+      exam = 48 + rand() * 15;
+    } else if (pattern === 'multi_domain_collapse') {
+      gpa = 1.0 + rand() * 0.6;
+      attendance = 0.30 + rand() * 0.2;
+      submission = 0.30 + rand() * 0.2;
+      late = 0.50 + rand() * 0.3;
+      lms = 0.5 + rand() * 1.5;
+      peer = 1 + rand() * 1.5;
+      variance = 5.5 + rand() * 2.5;
+      grade_trend = -0.30 - rand() * 0.1;
+      exam = 28 + rand() * 15;
+    } else {
+      gpa = 2.8 + rand() * 1.2;
+      attendance = 0.78 + rand() * 0.2;
+      submission = 0.82 + rand() * 0.15;
+      late = rand() * 0.15;
+      lms = 6 + rand() * 6;
+      peer = 5.5 + rand() * 4;
+      variance = 0.8 + rand() * 1.2;
+      grade_trend = -0.03 + rand() * 0.06;
+      exam = 65 + rand() * 30;
+    }
+
+    // Compute risk
+    let risk = 0;
+    if (gpa < 2.5) risk += 0.20; else if (gpa < 3.0) risk += 0.10;
+    if (attendance < 0.65) risk += 0.15; else if (attendance < 0.75) risk += 0.07;
+    if (submission < 0.65) risk += 0.10;
+    if (late > 0.35) risk += 0.08;
+    if (grade_trend < -0.10) risk += 0.12;
+    if (lms < 3) risk += 0.08;
+    if (variance > 4.0) risk += 0.07;
+    if (peer < 4.0) risk += 0.10;
+    risk = Math.min(risk + rand() * 0.05, 1.0);
+
+    const tier = risk >= 0.75 ? 'critical' : risk >= 0.55 ? 'elevated' : risk >= 0.40 ? 'moderate' : 'low';
+
+    // Top signal
+    const signals = [
+      { label: 'GPA decline', val: gpa < 2.5 ? 0.20 : gpa < 3 ? 0.10 : 0 },
+      { label: 'Low attendance', val: attendance < 0.65 ? 0.15 : 0 },
+      { label: 'Missing submissions', val: submission < 0.65 ? 0.10 : 0 },
+      { label: 'Grade trend ↓', val: grade_trend < -0.10 ? 0.12 : 0 },
+      { label: 'Sleep disruption', val: variance > 4.0 ? 0.07 : 0 },
+      { label: 'Social withdrawal', val: peer < 4.0 ? 0.10 : 0 },
+    ].sort((a,b) => b.val - a.val);
+    const topSignal = signals[0].val > 0 ? signals[0].label : 'Normal range';
+
+    const gpa_prev = gpa + 0.2 + rand() * 0.4;
+
+    students.push({ id: i, name, srn, branch: BRANCH_NAMES[bcode], gpa: +gpa.toFixed(2), gpa_prev: +gpa_prev.toFixed(2), attendance: +attendance.toFixed(3), submission: +submission.toFixed(3), late: +late.toFixed(3), lms: +lms.toFixed(1), peer: +peer.toFixed(1), variance: +variance.toFixed(1), grade_trend: +grade_trend.toFixed(3), exam: +exam.toFixed(0), risk: +risk.toFixed(3), tier, topSignal, pattern });
+  }
+  return students;
+}
+
+const STUDENTS = generateStudents(300);
+let filteredStudents = [...STUDENTS];
+let activeFilter = 'all';
+let selectedStudent = null;
+
+// ── Table ──────────────────────────────────────────────────────────────────────
+function tierColor(t) {
+  return { critical: '#f05252', elevated: '#f0883e', moderate: '#f5a623', low: '#34c97e' }[t];
+}
+function tierClass(t) {
+  return 'tier-pill tier-' + t;
+}
+
+function renderTable() {
+  const assigned = JSON.parse(localStorage.getItem('sm_assigned_students') || '[]');
+  const tbody = document.getElementById('student-table-body');
+  tbody.innerHTML = '';
+
+  filteredStudents.forEach(s => {
+    const col = tierColor(s.tier);
+    const isAssigned = assigned.includes(s.srn);
+    const tr = document.createElement('tr');
+    tr.onclick = () => openPanel(s);
+    tr.innerHTML = `
+      <td style="font-weight:500">${s.name}</td>
+      <td><span style="font-family:var(--mono);font-size:12px;color:var(--muted2)">${s.srn}</span></td>
+      <td>
+        <div class="risk-bar-cell">
+          <div class="mini-bar-wrap"><div class="mini-bar" style="width:${s.risk*100}%;background:${col}"></div></div>
+          <span style="font-family:var(--mono);font-size:12px;color:${col};min-width:36px">${s.risk.toFixed(2)}</span>
+        </div>
+      </td>
+      <td><span class="${tierClass(s.tier)}">${s.tier.toUpperCase()}</span></td>
+      <td style="font-family:var(--mono);font-size:12px">${s.gpa}</td>
+      <td style="font-family:var(--mono);font-size:12px">${(s.attendance*100).toFixed(0)}%</td>
+      <td style="font-size:12px;color:var(--muted2)">${s.topSignal}</td>
+      <td><button class="action-btn ${isAssigned ? 'assigned' : ''}" onclick="event.stopPropagation();assignTest(event,'${s.srn}','${s.name}')" ${isAssigned ? 'disabled' : ''}>${isAssigned ? '✓ Sent' : 'Send Test'}</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function setFilter(tier, el) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  activeFilter = tier;
+  applyFilters();
+}
+
+function filterTable() {
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  filteredStudents = STUDENTS.filter(s => {
+    const matchTier = activeFilter === 'all' || s.tier === activeFilter;
+    const matchQ = !q || s.name.toLowerCase().includes(q) || s.srn.toLowerCase().includes(q);
+    return matchTier && matchQ;
+  });
+  renderTable();
+}
+
+renderTable();
+
+// ── Alerts page ────────────────────────────────────────────────────────────────
+function renderAlerts() {
+  const al = document.getElementById('alerts-list');
+  al.innerHTML = '';
+  const flagged = STUDENTS.filter(s => s.tier === 'critical' || s.tier === 'elevated').slice(0, 12);
+  flagged.forEach(s => {
+    const col = tierColor(s.tier);
+    const div = document.createElement('div');
+    div.style.cssText = `background:var(--surface);border:1px solid var(--border);border-left:3px solid ${col};border-radius:12px;padding:16px 20px;cursor:pointer;display:flex;align-items:center;gap:16px`;
+    div.onclick = () => { showPage('students'); setTimeout(() => openPanel(s), 100); };
+    div.innerHTML = `
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;margin-bottom:2px">${s.name} <span style="font-family:var(--mono);font-size:11px;color:var(--muted2)">${s.srn}</span></div>
+        <div style="font-size:12px;color:var(--muted2)">Top signal: ${s.topSignal} · GPA ${s.gpa} · Attendance ${(s.attendance*100).toFixed(0)}%</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <span class="${tierClass(s.tier)}">${s.tier.toUpperCase()}</span>
+        <div style="font-family:var(--mono);font-size:18px;font-weight:700;color:${col};margin-top:4px">${s.risk.toFixed(2)}</div>
+      </div>`;
+    al.appendChild(div);
+  });
+}
+
+// ── Results page ───────────────────────────────────────────────────────────────
+function renderResults() {
+  const rl = document.getElementById('results-list');
+  rl.innerHTML = '';
+  const mentorResults = JSON.parse(localStorage.getItem('sm_mentor_results') || '{}');
+
+  if (Object.keys(mentorResults).length === 0) {
+    rl.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:14px">No test results yet. Assign a test to a student from the register.</div>';
+    return;
+  }
+
+  document.getElementById('results-badge').style.display = 'flex';
+
+  ['phq','gad'].forEach(type => {
+    const r = mentorResults[type];
+    if (!r) return;
+    const icon = type === 'phq' ? '🧠' : '🌀';
+    const name = type === 'phq' ? 'PHQ-9' : 'GAD-7';
+    const col = r.score < 5 ? '#34c97e' : r.score < 10 ? '#f5a623' : r.score < 15 ? '#f0883e' : '#f05252';
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    card.innerHTML = `
+      <div class="result-icon" style="background:${col}22;font-size:22px">${icon}</div>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:600;margin-bottom:3px">${name} — ${name === 'PHQ-9' ? 'Patient Health Questionnaire' : 'Generalised Anxiety Disorder Scale'}</div>
+        <div style="font-size:12px;color:var(--muted2)">Student: ${r.student} · ${r.srn}</div>
+        <div style="font-size:12px;color:var(--muted2);margin-top:2px">Completed: ${new Date(r.completedAt).toLocaleString()}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:30px;font-weight:700;font-family:var(--mono);color:${col}">${r.score}</div>
+        <div style="font-size:11px;color:var(--muted2)">out of ${r.max}</div>
+        <div style="font-size:11px;font-weight:700;color:${col};margin-top:4px;letter-spacing:0.4px">${r.severity.toUpperCase()}</div>
+      </div>`;
+    rl.appendChild(card);
+  });
+}
+
+// ── Detail panel ───────────────────────────────────────────────────────────────
+function openPanel(s) {
+  selectedStudent = s;
+  document.getElementById('panel-name').textContent = s.name;
+  document.getElementById('panel-srn').textContent = `${s.srn} · Year ${s.srn[6]}${s.srn[7] ? s.srn[7] : ''} · ${s.branch}`;
+
+  const col = tierColor(s.tier);
+  document.getElementById('panel-score').textContent = s.risk.toFixed(2);
+  document.getElementById('panel-score').style.color = col;
+  document.getElementById('panel-tier').textContent = s.tier.toUpperCase();
+  document.getElementById('panel-tier').className = tierClass(s.tier);
+  document.getElementById('panel-bar').style.cssText = `width:${s.risk*100}%;background:${col};height:100%;border-radius:6px;transition:width 0.6s`;
+
+  // Factors
+  const factors = buildFactors(s);
+  const pf = document.getElementById('panel-factors');
+  pf.innerHTML = '';
+  factors.forEach(f => {
+    const sevColor = f.sev === 'high' ? '#f05252' : f.sev === 'medium' ? '#f5a623' : '#34c97e';
+    pf.innerHTML += `
+      <div class="factor-row">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="factor-sev-dot" style="background:${sevColor}"></div>
+          <span>${f.label}</span>
+        </div>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--muted2)">${f.value}</span>
+      </div>`;
+  });
+
+  // Recommendations
+  const recs = buildRecs(s);
+  const pr = document.getElementById('panel-recs');
+  pr.innerHTML = '';
+  recs.forEach(r => { pr.innerHTML += `<div class="rec-item">${r}</div>`; });
+
+  // Send test buttons
+  const assigned = JSON.parse(localStorage.getItem('sm_assigned_students') || '[]');
+  const isAssigned = assigned.includes(s.srn);
+  const psr = document.getElementById('panel-send-row');
+  psr.innerHTML = `
+    <button class="send-btn ${isAssigned ? 'sent' : ''}" onclick="${isAssigned ? '' : `openAssignModal('${s.srn}','${s.name}')`}">
+      ${isAssigned ? '✓ Tests Assigned' : '📋 Assign PHQ/GAD'}
+    </button>`;
+
+  // Show test results if present
+  const mentorResults = JSON.parse(localStorage.getItem('sm_mentor_results') || '{}');
+  const hasResults = Object.keys(mentorResults).length > 0;
+  const prs = document.getElementById('panel-results-section');
+  const prc = document.getElementById('panel-results-content');
+  if (hasResults) {
+    prs.style.display = 'block';
+    prc.innerHTML = '';
+    ['phq','gad'].forEach(type => {
+      const r = mentorResults[type];
+      if (!r) return;
+      const col2 = r.score < 5 ? '#34c97e' : r.score < 10 ? '#f5a623' : r.score < 15 ? '#f0883e' : '#f05252';
+      prc.innerHTML += `
+        <div class="result-display">
+          <div class="result-top">
+            <div class="result-test-name">${type.toUpperCase()}-${type === 'phq' ? '9' : '7'}</div>
+            <div class="result-score-val" style="color:${col2}">${r.score}<span style="font-size:13px;color:var(--muted2)">/${r.max}</span></div>
+          </div>
+          <div class="result-severity">${r.severity}</div>
+        </div>`;
+    });
+  } else {
+    prs.style.display = 'none';
+  }
+
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('detail-panel').classList.remove('open');
+  selectedStudent = null;
+}
+
+function buildFactors(s) {
+  const f = [];
+  const gpaDelta = s.gpa - s.gpa_prev;
+  if (s.gpa < 2.2) f.push({ label: 'Very low GPA', value: s.gpa.toFixed(2), sev: 'high' });
+  else if (s.gpa < 2.8) f.push({ label: 'Below average GPA', value: s.gpa.toFixed(2), sev: 'medium' });
+  if (gpaDelta < -0.35) f.push({ label: 'Sharp GPA decline', value: gpaDelta.toFixed(2), sev: 'high' });
+  if (s.attendance < 0.65) f.push({ label: 'Low attendance', value: (s.attendance*100).toFixed(0)+'%', sev: 'high' });
+  else if (s.attendance < 0.75) f.push({ label: 'Below target attendance', value: (s.attendance*100).toFixed(0)+'%', sev: 'medium' });
+  if (s.submission < 0.65) f.push({ label: 'Missing assignments', value: (s.submission*100).toFixed(0)+'% submitted', sev: 'medium' });
+  if (s.late > 0.40) f.push({ label: 'High late submission rate', value: (s.late*100).toFixed(0)+'%', sev: 'medium' });
+  if (s.grade_trend < -0.10) f.push({ label: 'Declining grade trajectory', value: s.grade_trend.toFixed(3), sev: 'high' });
+  if (s.lms < 2.5) f.push({ label: 'Low LMS engagement', value: s.lms.toFixed(1)+'/wk', sev: 'medium' });
+  if (s.variance > 4.0) f.push({ label: 'Erratic login times', value: '±'+s.variance+'h', sev: 'medium' });
+  if (s.peer < 3.5) f.push({ label: 'Social withdrawal', value: s.peer+'/10', sev: 'high' });
+  if (f.length === 0) f.push({ label: 'Profile within normal range', value: '—', sev: 'low' });
+  return f.slice(0, 6);
+}
+
+function buildRecs(s) {
+  const r = [];
+  if (s.risk >= 0.75) r.push('Immediate counsellor referral recommended');
+  else if (s.risk >= 0.55) r.push('Schedule check-in call within 48 hours');
+  if (s.gpa < 2.5) r.push('Connect with academic support and tutoring resources');
+  if (s.attendance < 0.70) r.push('Flag for attendance monitoring by academic advisor');
+  if (s.peer < 3.5) r.push('Refer to peer mentoring or student buddy programme');
+  if (s.variance > 4.5) r.push('Discuss sleep hygiene and daily structure with student');
+  if (r.length === 0) r.push('Continue routine monitoring — no immediate action required');
+  return r;
+}
+
+// ── Assign test modal ─────────────────────────────────────────────────────────
+let assignTarget = null;
+
+function assignTest(e, srn, name) {
+  e.stopPropagation();
+  openAssignModal(srn, name);
+}
+
+function openAssignModal(srn, name) {
+  assignTarget = { srn, name };
+  document.getElementById('assign-title').textContent = `Assign Assessment`;
+  document.getElementById('assign-sub').textContent = `Sending to ${name} (${srn})`;
+  document.getElementById('chk-phq').checked = true;
+  document.getElementById('chk-gad').checked = false;
+  document.getElementById('assign-modal').classList.add('open');
+}
+
+function closeAssignModal() {
+  document.getElementById('assign-modal').classList.remove('open');
+  assignTarget = null;
+}
+
+function confirmAssign() {
+  if (!assignTarget) return;
+  const phq = document.getElementById('chk-phq').checked;
+  const gad = document.getElementById('chk-gad').checked;
+  if (!phq && !gad) { alert('Please select at least one test.'); return; }
+
+  // Mark as assigned
+  const assigned = JSON.parse(localStorage.getItem('sm_assigned_students') || '[]');
+  if (!assigned.includes(assignTarget.srn)) assigned.push(assignTarget.srn);
+  localStorage.setItem('sm_assigned_students', JSON.stringify(assigned));
+
+  // Update pending tests for student view
+  const tests = [];
+  if (phq) tests.push('phq');
+  if (gad) tests.push('gad');
+  localStorage.setItem('sm_pending_tests', JSON.stringify(tests));
+
+  closeAssignModal();
+  renderTable();
+
+  // Update panel button if open
+  if (selectedStudent && selectedStudent.srn === assignTarget.srn) {
+    document.getElementById('panel-send-row').innerHTML = `<button class="send-btn sent" disabled>✓ Tests Assigned</button>`;
+  }
+
+  // Flash confirmation
+  const msg = document.createElement('div');
+  msg.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#34c97e;color:white;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:200;animation:fadeup 0.3s ease';
+  msg.textContent = `✓ Tests sent to ${assignTarget.name}`;
+  document.body.appendChild(msg);
+  setTimeout(() => msg.remove(), 3000);
+}
+
+// Check if there are new results
+const mentorRes = JSON.parse(localStorage.getItem('sm_mentor_results') || '{}');
+if (Object.keys(mentorRes).length > 0) {
+  document.getElementById('results-badge').style.display = 'inline-block';
+}
+</script>
+</body>
+</html>

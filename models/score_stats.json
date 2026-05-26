@@ -1,0 +1,9 @@
+{
+  "normal_score_mean": 0.21213266814001128,
+  "normal_score_std": 0.07492371030036993,
+  "anomaly_score_mean": 0.7114466299915025,
+  "anomaly_score_std": 0.10638974408969745,
+  "contamination_rate": 0.047619047619047616,
+  "roc_auc": 0.9998507460000001,
+  "threshold_used": 0.4791926468621288
+}

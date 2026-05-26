@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelMind — Student</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --surface2: #161a22;
+    --border: #1e2128;
+    --border2: #262930;
+    --text: #e8eaf0;
+    --muted: #5a5f6e;
+    --muted2: #8b91a3;
+    --accent: #4f8ef7;
+    --accent-dim: rgba(79,142,247,0.1);
+    --green: #34c97e;
+    --green-dim: rgba(52,201,126,0.1);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.1);
+    --red: #f05252;
+    --red-dim: rgba(240,82,82,0.1);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.1);
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+  /* ── Layout ── */
+  .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 24px 0; display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 20px; margin-bottom: 32px;
+  }
+  .logo-icon {
+    width: 28px; height: 28px; background: var(--accent);
+    border-radius: 7px; display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { width: 15px; height: 15px; }
+  .logo-text { font-size: 15px; font-weight: 600; }
+  .logo-text span { color: var(--muted2); font-weight: 300; }
+
+  .nav { flex: 1; padding: 0 12px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 8px; cursor: pointer;
+    color: var(--muted2); font-size: 13px; font-weight: 500;
+    transition: all 0.15s; margin-bottom: 2px; border: none;
+    background: transparent; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--border); color: var(--text); }
+  .nav-item.active { background: var(--accent-dim); color: var(--accent); }
+  .nav-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  .nav-section {
+    font-size: 10px; font-weight: 600; color: var(--muted);
+    letter-spacing: 0.8px; padding: 12px 12px 6px; margin-top: 8px;
+  }
+
+  .badge {
+    margin-left: auto; background: var(--red); color: white;
+    border-radius: 10px; font-size: 10px; font-weight: 600;
+    padding: 2px 7px; min-width: 20px; text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 16px 12px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-dim); border: 1px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--accent); flex-shrink: 0;
+  }
+  .avatar-info { flex: 1; overflow: hidden; }
+  .avatar-name { font-size: 13px; font-weight: 500; }
+  .avatar-sub { font-size: 11px; color: var(--muted2); font-family: var(--mono); }
+  .logout-btn {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    padding: 4px; border-radius: 4px; transition: color 0.15s;
+  }
+  .logout-btn:hover { color: var(--red); }
+
+  /* ── Main content ── */
+  .main { padding: 32px 36px; overflow-y: auto; }
+
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  .page-title { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--muted2); margin-bottom: 28px; }
+
+  /* ── Stat cards ── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+  }
+  .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.5px; margin-bottom: 8px; }
+  .stat-value { font-size: 26px; font-weight: 600; font-family: var(--mono); letter-spacing: -1px; }
+  .stat-sub { font-size: 12px; color: var(--muted2); margin-top: 4px; }
+  .stat-card.green .stat-value { color: var(--green); }
+  .stat-card.amber .stat-value { color: var(--amber); }
+  .stat-card.red .stat-value { color: var(--red); }
+  .stat-card.blue .stat-value { color: var(--accent); }
+
+  /* ── Risk meter ── */
+  .risk-section { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px 24px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--muted2); letter-spacing: 0.3px; margin-bottom: 16px; }
+
+  .risk-meter { display: flex; flex-direction: column; gap: 12px; }
+  .risk-score-display {
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .risk-number { font-size: 48px; font-weight: 600; font-family: var(--mono); letter-spacing: -2px; }
+  .risk-tier {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.5px;
+    padding: 3px 10px; border-radius: 6px;
+  }
+  .tier-low { background: var(--green-dim); color: var(--green); }
+  .tier-moderate { background: var(--amber-dim); color: var(--amber); }
+  .tier-elevated { background: rgba(240,130,62,0.1); color: #f0883e; }
+  .tier-critical { background: var(--red-dim); color: var(--red); }
+
+  .progress-bar-wrap { background: var(--border2); border-radius: 6px; height: 8px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 6px; transition: width 1s ease; }
+
+  .factors-list { display: flex; flex-direction: column; gap: 8px; }
+  .factor-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: var(--bg); border-radius: 8px;
+    font-size: 13px;
+  }
+  .factor-sev {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .sev-high { background: var(--red-dim); color: var(--red); }
+  .sev-medium { background: var(--amber-dim); color: var(--amber); }
+  .sev-low { background: var(--green-dim); color: var(--green); }
+
+  /* ── Activity bars ── */
+  .activity-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  .activity-item { display: flex; flex-direction: column; gap: 6px; }
+  .activity-label { display: flex; justify-content: space-between; font-size: 12px; }
+  .activity-label span:first-child { color: var(--muted2); }
+  .activity-label span:last-child { font-family: var(--mono); font-size: 11px; color: var(--text); }
+
+  /* ── Tests ── */
+  .tests-list { display: flex; flex-direction: column; gap: 12px; }
+  .test-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 22px;
+    display: flex; align-items: center; gap: 16px;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .test-card:hover { border-color: var(--border2); }
+  .test-card.pending { border-color: var(--accent); cursor: pointer; }
+  .test-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .test-icon.phq { background: var(--purple-dim); }
+  .test-icon.gad { background: var(--amber-dim); }
+  .test-meta { flex: 1; }
+  .test-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .test-desc { font-size: 12px; color: var(--muted2); }
+  .test-status {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+    padding: 4px 12px; border-radius: 6px;
+  }
+  .status-pending { background: var(--accent-dim); color: var(--accent); }
+  .status-done { background: var(--green-dim); color: var(--green); }
+  .status-none { background: var(--border); color: var(--muted); }
+
+  /* ── Quiz modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 16px; width: 100%; max-width: 560px;
+    max-height: 85vh; overflow-y: auto; padding: 32px;
+    transform: translateY(12px); transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 24px; }
+  .modal-title { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  .modal-sub { font-size: 13px; color: var(--muted2); margin-top: 3px; }
+  .close-btn {
+    background: var(--border); border: none; color: var(--muted2);
+    width: 30px; height: 30px; border-radius: 8px; cursor: pointer;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s; flex-shrink: 0;
+  }
+  .close-btn:hover { background: var(--border2); color: var(--text); }
+
+  .quiz-progress {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+  }
+  .quiz-step { font-size: 12px; color: var(--muted2); font-family: var(--mono); white-space: nowrap; }
+  .quiz-bar-wrap { flex: 1; background: var(--border2); border-radius: 4px; height: 4px; }
+  .quiz-bar { height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.3s; }
+
+  .question-text { font-size: 15px; font-weight: 500; margin-bottom: 16px; line-height: 1.6; }
+  .options-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .option-btn {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; background: var(--bg);
+    border: 1px solid var(--border2); border-radius: 10px;
+    cursor: pointer; font-family: var(--sans); color: var(--text);
+    font-size: 13px; text-align: left; transition: all 0.15s;
+  }
+  .option-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .option-btn.selected { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .option-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--border2); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; flex-shrink: 0; font-family: var(--mono);
+    transition: all 0.15s;
+  }
+  .option-btn.selected .option-num { background: var(--accent); color: white; }
+
+  .quiz-nav { display: flex; justify-content: space-between; align-items: center; }
+  .btn-secondary {
+    padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border2);
+    background: transparent; color: var(--muted2); font-family: var(--sans);
+    font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--border); color: var(--text); }
+  .btn-primary {
+    padding: 10px 20px; border-radius: 8px; border: none;
+    background: var(--accent); color: white; font-family: var(--sans);
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .result-box {
+    text-align: center; padding: 24px 0;
+  }
+  .result-score { font-size: 56px; font-weight: 700; font-family: var(--mono); }
+  .result-label { font-size: 15px; color: var(--muted2); margin: 8px 0 4px; }
+  .result-interp { font-size: 13px; color: var(--muted2); max-width: 360px; margin: 0 auto 20px; line-height: 1.6; }
+  .result-severity {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.6px; padding: 4px 14px; border-radius: 6px; margin-bottom: 24px;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="2.5" fill="white"/><circle cx="7.5" cy="7.5" r="5" stroke="white" stroke-width="1.2" fill="none" opacity="0.5"/><circle cx="7.5" cy="7.5" r="7" stroke="white" stroke-width="0.7" fill="none" opacity="0.25"/></svg>
+      </div>
+      <div class="logo-text">Sentinel<span>Mind</span></div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-section">OVERVIEW</div>
+      <button class="nav-item active" onclick="showPage('overview')">
+        <svg viewBox="0 0 15 15" fill="none"><rect x="1" y="1" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.2"/><rect x="8.5" y="1" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="8.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.2"/><rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('academics')">
+        <svg viewBox="0 0 15 15" fill="none"><path d="M7.5 1L13.5 4.5V10.5L7.5 14L1.5 10.5V4.5L7.5 1Z" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 7.5L13.5 4.5" stroke="currentColor" stroke-width="1.2"/><line x1="7.5" y1="7.5" x2="7.5" y2="14" stroke="currentColor" stroke-width="1.2"/></svg>
+        Academics
+      </button>
+      <button class="nav-item" onclick="showPage('wellbeing')">
+        <svg viewBox="0 0 15 15" fill="none"><path d="M7.5 12.5C7.5 12.5 1.5 9 1.5 5C1.5 3.07 3.07 1.5 5 1.5C6.1 1.5 7 2.1 7.5 3C8 2.1 8.9 1.5 10 1.5C11.93 1.5 13.5 3.07 13.5 5C13.5 9 7.5 12.5 7.5 12.5Z" stroke="currentColor" stroke-width="1.2"/></svg>
+        Wellbeing
+      </button>
+
+      <div class="nav-section" style="margin-top:16px">ASSESSMENTS</div>
+      <button class="nav-item" onclick="showPage('tests')" id="nav-tests">
+        <svg viewBox="0 0 15 15" fill="none"><rect x="2" y="1.5" width="11" height="12" rx="1.5" stroke="currentColor" stroke-width="1.2"/><line x1="5" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1.2"/><line x1="5" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="1.2"/><line x1="5" y1="10" x2="8" y2="10" stroke="currentColor" stroke-width="1.2"/></svg>
+        Tests
+        <span class="badge" id="tests-badge">1</span>
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="avatar" id="avatar-initials">ST</div>
+      <div class="avatar-info">
+        <div class="avatar-name" id="sidebar-name">Student</div>
+        <div class="avatar-sub" id="sidebar-srn">PES1UG24AM188</div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Sign out">
+        <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path d="M6 2H2.5C2 2 1.5 2.5 1.5 3V12C1.5 12.5 2 13 2.5 13H6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10 10.5L13 7.5L10 4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="13" y1="7.5" x2="5.5" y2="7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ── Overview page ── -->
+    <div class="page-section active" id="page-overview">
+      <div class="page-title">Good morning 👋</div>
+      <div class="page-sub" id="overview-subtitle">Here's your wellbeing summary for this week.</div>
+
+      <div class="stats-row">
+        <div class="stat-card green">
+          <div class="stat-label">CURRENT GPA</div>
+          <div class="stat-value" id="stat-gpa">—</div>
+          <div class="stat-sub" id="stat-gpa-sub">—</div>
+        </div>
+        <div class="stat-card" id="stat-att-card">
+          <div class="stat-label">ATTENDANCE</div>
+          <div class="stat-value" id="stat-att">—</div>
+          <div class="stat-sub" id="stat-att-sub">this semester</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">LMS LOGINS / WK</div>
+          <div class="stat-value" id="stat-lms">—</div>
+          <div class="stat-sub">weekly avg</div>
+        </div>
+        <div class="stat-card" id="stat-risk-card">
+          <div class="stat-label">WELLBEING SCORE</div>
+          <div class="stat-value" id="stat-risk">—</div>
+          <div class="stat-sub" id="stat-risk-sub">—</div>
+        </div>
+      </div>
+
+      <div class="risk-section">
+        <div class="card">
+          <div class="card-title">WELLBEING INDEX</div>
+          <div class="risk-meter">
+            <div class="risk-score-display">
+              <div class="risk-number" id="risk-number">—</div>
+              <div class="risk-tier" id="risk-tier-badge">—</div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" id="risk-bar" style="width:0%"></div>
+            </div>
+            <div style="font-size:12px;color:var(--muted2);line-height:1.6" id="risk-description">Loading your profile…</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">CONTRIBUTING FACTORS</div>
+          <div class="factors-list" id="factors-list">
+            <div style="color:var(--muted);font-size:13px">Loading…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">ACTIVITY BREAKDOWN</div>
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px" id="activity-bars"></div>
+      </div>
+
+      <div id="pending-test-alert" style="display:none; background:var(--accent-dim); border:1px solid var(--accent); border-radius:12px; padding:16px 20px; display:flex; align-items:center; gap:14px; cursor:pointer" onclick="showPage('tests')">
+        <div style="font-size:22px">📋</div>
+        <div>
+          <div style="font-size:14px;font-weight:600">You have a pending assessment</div>
+          <div style="font-size:12px;color:var(--muted2);margin-top:2px">Your mentor has sent you a test. Tap to complete it.</div>
+        </div>
+        <div style="margin-left:auto;color:var(--accent);font-size:18px">→</div>
+      </div>
+    </div>
+
+    <!-- ── Academics page ── -->
+    <div class="page-section" id="page-academics">
+      <div class="page-title">Academic Profile</div>
+      <div class="page-sub">Your performance metrics across all tracked domains.</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px">
+        <div class="card">
+          <div class="card-title">GRADE TRAJECTORY</div>
+          <canvas id="grade-chart" height="160"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title">SUBMISSION HEALTH</div>
+          <canvas id="submission-chart" height="160"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">DETAILED METRICS</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px" id="detail-metrics"></div>
+      </div>
+    </div>
+
+    <!-- ── Wellbeing page ── -->
+    <div class="page-section" id="page-wellbeing">
+      <div class="page-title">Wellbeing Insights</div>
+      <div class="page-sub">Patterns detected across your behavioural signals.</div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px" id="wellbeing-cards"></div>
+
+      <div class="card">
+        <div class="card-title">HOW THIS WORKS</div>
+        <div style="font-size:13px;color:var(--muted2);line-height:1.8;margin-top:4px">
+          SentinelMind uses an <strong style="color:var(--text)">Isolation Forest</strong> — an unsupervised machine learning algorithm — to detect unusual patterns in your behavioural data.
+          <br><br>
+          The model was trained on 100,000 normal student profiles. It learned what a "typical" semester looks like across academic, digital, physical, and social domains. When your profile deviates from this norm <em style="color:var(--accent)">across multiple signals simultaneously</em>, the model flags it.
+          <br><br>
+          <strong style="color:var(--text)">No single signal is alarming.</strong> It is the compounding of many weak signals — attendance dips, fewer LMS logins, erratic sleep patterns, reduced social activity — that together form the pattern the model detects.
+          <br><br>
+          Your score is a <strong style="color:var(--text)">risk index</strong>, not a diagnosis. Scores above 0.55 trigger a notification to your mentor for a voluntary check-in. You are always in control.
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tests page ── -->
+    <div class="page-section" id="page-tests">
+      <div class="page-title">Assessments</div>
+      <div class="page-sub">Psychological screening tools assigned by your mentor.</div>
+
+      <div class="tests-list" id="tests-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Quiz Modal -->
+<div class="modal-overlay" id="quiz-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-title">PHQ-9 Assessment</div>
+        <div class="modal-sub" id="modal-sub">Patient Health Questionnaire</div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="quiz-progress">
+      <span class="quiz-step" id="quiz-step">Q 1 / 9</span>
+      <div class="quiz-bar-wrap"><div class="quiz-bar" id="quiz-bar" style="width:11%"></div></div>
+    </div>
+    <div id="quiz-body"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ── Auth guard ──────────────────────────────────────────────────────────────
+if (!sessionStorage.getItem('sm_role')) window.location.href = 'login.html';
+
+// ── Student data (simulate API response) ────────────────────────────────────
+const STUDENT = {
+  name: 'Pavitra S.',
+  srn: 'PES1UG24AM188',
+  year: 2, branch: 'AI & Machine Learning',
+  gpa: 2.6, gpa_prev: 3.2,
+  attendance_rate: 0.68,
+  assignment_submission_rate: 0.62,
+  late_submission_rate: 0.32,
+  grade_trend_slope: -0.14,
+  exam_scores_avg: 58,
+  lms_logins_per_week: 3.2,
+  forum_posts_per_week: 0.4,
+  avg_session_duration_min: 18,
+  login_time_variance_hours: 4.2,
+  library_visits_per_week: 0.8,
+  dining_swipes_per_week: 5.5,
+  gym_visits_per_week: 0.5,
+  club_participation_count: 0,
+  campus_events_attended: 1,
+  peer_interaction_score: 3.5,
+  avg_email_response_hours: 68,
+  counseling_visits_semester: 0,
+  academic_advisor_meetings: 0,
+  financial_stress_flag: 0,
+  recent_life_event_flag: 0,
+};
+
+// ── Isolation Forest score simulation ───────────────────────────────────────
+function computeRisk(s) {
+  let score = 0;
+  if (s.gpa < 2.5) score += 0.20;
+  else if (s.gpa < 3.0) score += 0.10;
+  const gpa_delta = s.gpa - s.gpa_prev;
+  if (gpa_delta < -0.4) score += 0.15;
+  else if (gpa_delta < -0.2) score += 0.08;
+  if (s.attendance_rate < 0.65) score += 0.15;
+  else if (s.attendance_rate < 0.75) score += 0.07;
+  if (s.assignment_submission_rate < 0.65) score += 0.10;
+  if (s.late_submission_rate > 0.35) score += 0.08;
+  if (s.grade_trend_slope < -0.10) score += 0.12;
+  if (s.lms_logins_per_week < 3) score += 0.08;
+  if (s.login_time_variance_hours > 4.0) score += 0.07;
+  if (s.peer_interaction_score < 4.0) score += 0.10;
+  if (s.dining_swipes_per_week < 6) score += 0.05;
+  return Math.min(score, 1.0);
+}
+
+const RISK_SCORE = computeRisk(STUDENT);
+
+function getTier(r) {
+  if (r >= 0.75) return { label: 'CRITICAL', cls: 'tier-critical', color: '#f05252' };
+  if (r >= 0.55) return { label: 'ELEVATED', cls: 'tier-elevated', color: '#f0883e' };
+  if (r >= 0.40) return { label: 'MODERATE', cls: 'tier-moderate', color: '#f5a623' };
+  return { label: 'LOW', cls: 'tier-low', color: '#34c97e' };
+}
+
+const TIER = getTier(RISK_SCORE);
+
+// ── DOM helpers ──────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const map = { overview: 0, academics: 1, wellbeing: 2, tests: 3 };
+  document.querySelectorAll('.nav-item')[map[name]].classList.add('active');
+  if (name === 'academics') initCharts();
+}
+
+function logout() {
+  sessionStorage.clear(); window.location.href = 'login.html';
+}
+
+// ── Populate sidebar ─────────────────────────────────────────────────────────
+document.getElementById('sidebar-name').textContent = STUDENT.name;
+document.getElementById('sidebar-srn').textContent  = STUDENT.srn;
+document.getElementById('avatar-initials').textContent = 'PS';
+document.getElementById('overview-subtitle').textContent = 
+  `Year ${STUDENT.year} · ${STUDENT.branch}`;
+
+// ── Overview page ────────────────────────────────────────────────────────────
+function pct(v) { return (v * 100).toFixed(0) + '%'; }
+
+// GPA stat card
+const gpaCard = document.getElementById('stat-gpa').parentElement;
+const gpaDelta = STUDENT.gpa - STUDENT.gpa_prev;
+document.getElementById('stat-gpa').textContent = STUDENT.gpa.toFixed(1);
+document.getElementById('stat-gpa-sub').textContent = `${gpaDelta >= 0 ? '+' : ''}${gpaDelta.toFixed(1)} vs last sem`;
+gpaCard.className = 'stat-card ' + (STUDENT.gpa >= 3.0 ? 'green' : STUDENT.gpa >= 2.5 ? 'amber' : 'red');
+
+// Attendance
+const attCard = document.getElementById('stat-att-card');
+document.getElementById('stat-att').textContent = pct(STUDENT.attendance_rate);
+attCard.className = 'stat-card ' + (STUDENT.attendance_rate >= 0.80 ? 'green' : STUDENT.attendance_rate >= 0.70 ? 'amber' : 'red');
+
+// LMS
+document.getElementById('stat-lms').textContent = STUDENT.lms_logins_per_week.toFixed(1);
+
+// Risk
+const riskCard = document.getElementById('stat-risk-card');
+document.getElementById('stat-risk').textContent = RISK_SCORE.toFixed(2);
+document.getElementById('stat-risk-sub').textContent = TIER.label;
+riskCard.className = 'stat-card ' + (RISK_SCORE < 0.40 ? 'green' : RISK_SCORE < 0.55 ? 'amber' : 'red');
+
+// Risk meter
+document.getElementById('risk-number').textContent = RISK_SCORE.toFixed(2);
+document.getElementById('risk-number').style.color = TIER.color;
+const badge = document.getElementById('risk-tier-badge');
+badge.textContent = TIER.label;
+badge.className = 'risk-tier ' + TIER.cls;
+setTimeout(() => {
+  const bar = document.getElementById('risk-bar');
+  bar.style.width = (RISK_SCORE * 100) + '%';
+  bar.style.background = TIER.color;
+}, 100);
+
+const descMap = {
+  LOW: 'Your profile is within the normal range. Keep up with your routines and reach out to your mentor anytime.',
+  MODERATE: 'A few signals are slightly below baseline. Your mentor may reach out for a brief check-in.',
+  ELEVATED: 'Multiple signals are flagged. We recommend connecting with your mentor this week.',
+  CRITICAL: 'Several domains show significant deviation. Please connect with your mentor or student support as soon as possible.',
+};
+document.getElementById('risk-description').textContent = descMap[TIER.label];
+
+// Contributing factors
+const FACTORS = [
+  { factor: 'Declining GPA trajectory', severity: 'high', value: gpaDelta.toFixed(2) },
+  { factor: 'Low attendance rate', severity: 'high', value: pct(STUDENT.attendance_rate) },
+  { factor: 'Erratic login times', severity: 'medium', value: `±${STUDENT.login_time_variance_hours}h` },
+  { factor: 'Low peer interaction', severity: 'medium', value: `${STUDENT.peer_interaction_score}/10` },
+  { factor: 'Late submissions rising', severity: 'medium', value: pct(STUDENT.late_submission_rate) },
+].filter((_, i) => i < 5);
+
+const fl = document.getElementById('factors-list');
+fl.innerHTML = '';
+FACTORS.forEach(f => {
+  const div = document.createElement('div');
+  div.className = 'factor-item';
+  div.innerHTML = `<span style="font-size:13px">${f.factor}</span>
+    <span style="font-family:var(--mono);font-size:12px;color:var(--muted2);margin-right:8px">${f.value}</span>
+    <span class="factor-sev sev-${f.severity}">${f.severity.toUpperCase()}</span>`;
+  fl.appendChild(div);
+});
+
+// Activity bars
+const ACTIVITIES = [
+  { label: 'LMS Logins / week', value: STUDENT.lms_logins_per_week, max: 15, color: '#4f8ef7' },
+  { label: 'Assignment submission', value: STUDENT.assignment_submission_rate * 100, max: 100, color: '#34c97e', unit: '%' },
+  { label: 'Attendance rate', value: STUDENT.attendance_rate * 100, max: 100, color: '#34c97e', unit: '%' },
+  { label: 'Peer interaction score', value: STUDENT.peer_interaction_score, max: 10, color: '#a78bfa' },
+  { label: 'Dining swipes / week', value: STUDENT.dining_swipes_per_week, max: 21, color: '#f5a623' },
+  { label: 'Gym visits / week', value: STUDENT.gym_visits_per_week, max: 7, color: '#34c97e' },
+];
+const actWrap = document.getElementById('activity-bars');
+ACTIVITIES.forEach(a => {
+  const pctVal = Math.min((a.value / a.max) * 100, 100);
+  const col = pctVal < 40 ? '#f05252' : pctVal < 65 ? '#f5a623' : a.color;
+  actWrap.innerHTML += `
+    <div class="activity-item">
+      <div class="activity-label">
+        <span>${a.label}</span>
+        <span style="color:${col}">${a.value}${a.unit || ''}</span>
+      </div>
+      <div class="progress-bar-wrap" style="height:6px">
+        <div class="progress-bar" style="width:${pctVal}%;background:${col}"></div>
+      </div>
+    </div>`;
+});
+
+// Pending test alert
+const pendingTests = JSON.parse(localStorage.getItem('sm_pending_tests') || '["phq"]');
+if (pendingTests.length > 0) {
+  document.getElementById('pending-test-alert').style.display = 'flex';
+  document.getElementById('tests-badge').textContent = pendingTests.length;
+} else {
+  document.getElementById('pending-test-alert').style.display = 'none';
+  document.getElementById('tests-badge').style.display = 'none';
+}
+
+// ── Wellbeing page ────────────────────────────────────────────────────────────
+const WELLBEING_DOMAINS = [
+  { label: 'Academic', icon: '📚', score: Math.round((STUDENT.gpa / 4 * 0.5 + STUDENT.attendance_rate * 0.5) * 100), desc: 'GPA + attendance composite' },
+  { label: 'Digital', icon: '💻', score: Math.round(Math.min(STUDENT.lms_logins_per_week / 10, 1) * 100), desc: 'LMS engagement level' },
+  { label: 'Social', icon: '🤝', score: Math.round(STUDENT.peer_interaction_score / 10 * 100), desc: 'Peer interaction index' },
+  { label: 'Physical', icon: '🏃', score: Math.round(Math.min(STUDENT.dining_swipes_per_week / 14, 1) * 100), desc: 'Campus physical presence' },
+  { label: 'Sleep', icon: '😴', score: Math.max(0, Math.round((1 - STUDENT.login_time_variance_hours / 8) * 100)), desc: 'Login time regularity' },
+  { label: 'Submission', icon: '✅', score: Math.round(STUDENT.assignment_submission_rate * 100), desc: 'Assignment completion rate' },
+];
+
+const wc = document.getElementById('wellbeing-cards');
+WELLBEING_DOMAINS.forEach(d => {
+  const col = d.score >= 70 ? '#34c97e' : d.score >= 45 ? '#f5a623' : '#f05252';
+  wc.innerHTML += `
+    <div class="card" style="padding:20px">
+      <div style="font-size:24px;margin-bottom:8px">${d.icon}</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:2px">${d.label}</div>
+      <div style="font-size:11px;color:var(--muted2);margin-bottom:10px">${d.desc}</div>
+      <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:${col};margin-bottom:8px">${d.score}</div>
+      <div class="progress-bar-wrap" style="height:5px"><div class="progress-bar" style="width:${d.score}%;background:${col}"></div></div>
+    </div>`;
+});
+
+// ── Tests page ────────────────────────────────────────────────────────────────
+const TEST_DEFS = {
+  phq: {
+    name: 'PHQ-9', full: 'Patient Health Questionnaire',
+    icon: '🧠', cls: 'phq', type: 'phq',
+    desc: '9-question depression screening — takes about 3 minutes',
+  },
+  gad: {
+    name: 'GAD-7', full: 'Generalised Anxiety Disorder Scale',
+    icon: '🌀', cls: 'gad', type: 'gad',
+    desc: '7-question anxiety screening — takes about 2 minutes',
+  },
+};
+
+function renderTestsList() {
+  const pending = JSON.parse(localStorage.getItem('sm_pending_tests') || '["phq"]');
+  const results = JSON.parse(localStorage.getItem('sm_test_results') || '{}');
+  const tl = document.getElementById('tests-list');
+  tl.innerHTML = '';
+
+  ['phq', 'gad'].forEach(key => {
+    const def = TEST_DEFS[key];
+    const isPending = pending.includes(key);
+    const result = results[key];
+    const isDone = !!result;
+
+    const card = document.createElement('div');
+    card.className = 'test-card' + (isPending ? ' pending' : '');
+    if (isPending) card.onclick = () => openQuiz(key);
+
+    let statusHTML = '';
+    if (isDone) statusHTML = `<span class="test-status status-done">Completed · ${result.score}/${result.max}</span>`;
+    else if (isPending) statusHTML = `<span class="test-status status-pending">START →</span>`;
+    else statusHTML = `<span class="test-status status-none">Not assigned</span>`;
+
+    card.innerHTML = `
+      <div class="test-icon ${def.cls}">${def.icon}</div>
+      <div class="test-meta">
+        <div class="test-name">${def.name} — ${def.full}</div>
+        <div class="test-desc">${isDone ? `Scored ${result.score}/${result.max} · ${result.severity}` : def.desc}</div>
+      </div>
+      ${statusHTML}`;
+    tl.appendChild(card);
+  });
+}
+renderTestsList();
+
+// ── Charts ────────────────────────────────────────────────────────────────────
+let chartsInited = false;
+function initCharts() {
+  if (chartsInited) return; chartsInited = true;
+
+  const chartOpts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#1e2128' }, ticks: { color: '#5a5f6e', font: { family: 'DM Mono', size: 11 } } },
+      y: { grid: { color: '#1e2128' }, ticks: { color: '#5a5f6e', font: { family: 'DM Mono', size: 11 } } },
+    }
+  };
+
+  new Chart(document.getElementById('grade-chart'), {
+    type: 'line',
+    data: {
+      labels: ['Wk1','Wk2','Wk3','Wk4','Wk5','Wk6','Wk7','Wk8'],
+      datasets: [{ data: [72,70,68,65,62,60,57,58], borderColor: '#f5a623', backgroundColor: 'rgba(245,166,35,0.1)', tension: 0.4, fill: true, pointRadius: 3 }]
+    },
+    options: { ...chartOpts, plugins: { ...chartOpts.plugins } }
+  });
+
+  new Chart(document.getElementById('submission-chart'), {
+    type: 'bar',
+    data: {
+      labels: ['On time','Late','Missing'],
+      datasets: [{ data: [62, 32, 6], backgroundColor: ['#34c97e','#f5a623','#f05252'], borderRadius: 6 }]
+    },
+    options: { ...chartOpts }
+  });
+
+  // Detail metrics
+  const dm = document.getElementById('detail-metrics');
+  const metrics = [
+    { label: 'GPA', value: STUDENT.gpa, max: 4.0, fmt: v => v.toFixed(1) },
+    { label: 'Exam scores avg', value: STUDENT.exam_scores_avg, max: 100, fmt: v => v.toFixed(0) + '/100' },
+    { label: 'Grade trend slope', value: STUDENT.grade_trend_slope, max: 0.3, fmt: v => v.toFixed(3), signed: true },
+    { label: 'Late submission rate', value: STUDENT.late_submission_rate * 100, max: 100, fmt: v => v.toFixed(0) + '%', invert: true },
+    { label: 'Avg session duration', value: STUDENT.avg_session_duration_min, max: 120, fmt: v => v.toFixed(0) + ' min' },
+    { label: 'Email response time', value: STUDENT.avg_email_response_hours, max: 120, fmt: v => v.toFixed(0) + 'h', invert: true },
+  ];
+  metrics.forEach(m => {
+    const raw = m.invert ? (1 - m.value / m.max) : (m.value / m.max);
+    const pctV = Math.max(0, Math.min(raw * 100, 100));
+    const col = pctV < 35 ? '#f05252' : pctV < 60 ? '#f5a623' : '#34c97e';
+    dm.innerHTML += `
+      <div style="display:flex;align-items:center;gap:14px">
+        <span style="font-size:13px;color:var(--muted2);min-width:180px">${m.label}</span>
+        <div class="progress-bar-wrap" style="flex:1;height:6px"><div class="progress-bar" style="width:${pctV}%;background:${col}"></div></div>
+        <span style="font-family:var(--mono);font-size:12px;min-width:70px;text-align:right;color:${col}">${m.fmt(m.value)}</span>
+      </div>`;
+  });
+}
+
+// ── Quiz engine ───────────────────────────────────────────────────────────────
+const PHQ_QUESTIONS = [
+  'Little interest or pleasure in doing things',
+  'Feeling down, depressed, or hopeless',
+  'Trouble falling or staying asleep, or sleeping too much',
+  'Feeling tired or having little energy',
+  'Poor appetite or overeating',
+  'Feeling bad about yourself — or that you are a failure',
+  'Trouble concentrating on things, such as reading',
+  'Moving or speaking so slowly that other people could have noticed — or being so fidgety/restless',
+  'Thoughts that you would be better off dead, or of hurting yourself',
+];
+const GAD_QUESTIONS = [
+  'Feeling nervous, anxious, or on edge',
+  'Not being able to stop or control worrying',
+  'Worrying too much about different things',
+  'Trouble relaxing',
+  'Being so restless that it is hard to sit still',
+  'Becoming easily annoyed or irritable',
+  'Feeling afraid, as if something awful might happen',
+];
+const OPTIONS = [
+  { label: 'Not at all', score: 0 },
+  { label: 'Several days', score: 1 },
+  { label: 'More than half the days', score: 2 },
+  { label: 'Nearly every day', score: 3 },
+];
+
+let quizState = { type: null, questions: [], current: 0, answers: [] };
+
+function openQuiz(type) {
+  quizState = {
+    type,
+    questions: type === 'phq' ? PHQ_QUESTIONS : GAD_QUESTIONS,
+    current: 0,
+    answers: [],
+  };
+  document.getElementById('modal-title').textContent = type === 'phq' ? 'PHQ-9 Assessment' : 'GAD-7 Assessment';
+  document.getElementById('modal-sub').textContent = type === 'phq' ? 'Patient Health Questionnaire — Over the past 2 weeks, how often have you been bothered by:' : 'Generalised Anxiety Disorder Scale — Over the past 2 weeks, how often have you been bothered by:';
+  document.getElementById('quiz-modal').classList.add('open');
+  renderQuestion();
+}
+
+function closeModal() {
+  document.getElementById('quiz-modal').classList.remove('open');
+}
+
+function renderQuestion() {
+  const { current, questions, answers } = quizState;
+  const total = questions.length;
+
+  if (current >= total) { showResult(); return; }
+
+  document.getElementById('quiz-step').textContent = `Q ${current + 1} / ${total}`;
+  document.getElementById('quiz-bar').style.width = ((current + 1) / total * 100) + '%';
+
+  const selectedScore = answers[current] !== undefined ? answers[current] : -1;
+
+  document.getElementById('quiz-body').innerHTML = `
+    <div class="question-text">${questions[current]}</div>
+    <div class="options-list">
+      ${OPTIONS.map((o, i) => `
+        <button class="option-btn ${selectedScore === o.score ? 'selected' : ''}" onclick="selectOption(${o.score})">
+          <span class="option-num">${i + 1}</span>
+          ${o.label}
+        </button>`).join('')}
+    </div>
+    <div class="quiz-nav">
+      <button class="btn-secondary" onclick="prevQ()" ${current === 0 ? 'disabled style="opacity:0.3"' : ''}>← Back</button>
+      <button class="btn-primary" id="next-btn" onclick="nextQ()" ${selectedScore === -1 ? 'disabled' : ''}>
+        ${current === total - 1 ? 'Submit' : 'Next →'}
+      </button>
+    </div>`;
+}
+
+function selectOption(score) {
+  quizState.answers[quizState.current] = score;
+  renderQuestion();
+}
+
+function nextQ() {
+  if (quizState.answers[quizState.current] === undefined) return;
+  quizState.current++;
+  renderQuestion();
+}
+
+function prevQ() {
+  if (quizState.current > 0) { quizState.current--; renderQuestion(); }
+}
+
+function showResult() {
+  const { type, answers, questions } = quizState;
+  const total = answers.reduce((a, b) => a + b, 0);
+  const max = type === 'phq' ? 27 : 21;
+  let severity, color;
+
+  if (type === 'phq') {
+    if (total < 5) { severity = 'Minimal depression'; color = '#34c97e'; }
+    else if (total < 10) { severity = 'Mild depression'; color = '#f5a623'; }
+    else if (total < 15) { severity = 'Moderate depression'; color = '#f0883e'; }
+    else if (total < 20) { severity = 'Moderately severe'; color = '#f05252'; }
+    else { severity = 'Severe depression'; color = '#f05252'; }
+  } else {
+    if (total < 5) { severity = 'Minimal anxiety'; color = '#34c97e'; }
+    else if (total < 10) { severity = 'Mild anxiety'; color = '#f5a623'; }
+    else if (total < 15) { severity = 'Moderate anxiety'; color = '#f0883e'; }
+    else { severity = 'Severe anxiety'; color = '#f05252'; }
+  }
+
+  // Save result
+  const results = JSON.parse(localStorage.getItem('sm_test_results') || '{}');
+  results[type] = { score: total, max, severity, completedAt: new Date().toISOString() };
+  localStorage.setItem('sm_test_results', JSON.stringify(results));
+
+  // Remove from pending
+  const pending = JSON.parse(localStorage.getItem('sm_pending_tests') || '["phq"]');
+  const newPending = pending.filter(t => t !== type);
+  localStorage.setItem('sm_pending_tests', JSON.stringify(newPending));
+
+  // Notify mentor
+  const mentorResults = JSON.parse(localStorage.getItem('sm_mentor_results') || '{}');
+  mentorResults[type] = { score: total, max, severity, student: 'Pavitra S.', srn: 'PES1UG24AM188', completedAt: new Date().toISOString() };
+  localStorage.setItem('sm_mentor_results', JSON.stringify(mentorResults));
+
+  document.getElementById('quiz-body').innerHTML = `
+    <div class="result-box">
+      <div class="result-score" style="color:${color}">${total}</div>
+      <div style="font-size:13px;color:var(--muted2);font-family:var(--mono)">out of ${max}</div>
+      <div class="result-severity" style="background:${color}22;color:${color};margin-top:12px">${severity.toUpperCase()}</div>
+      <div class="result-label">Your responses have been submitted to your mentor.</div>
+      <div class="result-interp">
+        ${type === 'phq'
+          ? `A PHQ-9 score of ${total} indicates ${severity.toLowerCase()}. Your mentor will review these results and may reach out to you soon. Remember: this is a screening tool, not a diagnosis.`
+          : `A GAD-7 score of ${total} indicates ${severity.toLowerCase()}. Your mentor will review these results and may reach out to you soon.`}
+      </div>
+      <button class="btn-primary" onclick="closeModal();renderTestsList();renderTestsList()">Done</button>
+    </div>`;
+
+  document.getElementById('quiz-step').textContent = 'Complete';
+  document.getElementById('quiz-bar').style.width = '100%';
+}
+</script>
+</body>
+</html>

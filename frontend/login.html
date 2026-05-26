@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelMind — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --border: #1e2128;
+    --border2: #2a2d35;
+    --text: #e8eaf0;
+    --muted: #5a5f6e;
+    --muted2: #8b91a3;
+    --accent: #4f8ef7;
+    --accent-dim: rgba(79,142,247,0.12);
+    --green: #34c97e;
+    --red: #f05252;
+    --amber: #f5a623;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  /* Soft glow blob */
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(79,142,247,0.06) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+
+  .page { position: relative; z-index: 1; width: 100%; max-width: 400px; padding: 24px; }
+
+  /* Wordmark */
+  .wordmark {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 48px;
+  }
+  .wordmark-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .wordmark-icon svg { width: 18px; height: 18px; }
+  .wordmark-text { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  .wordmark-text span { color: var(--muted2); font-weight: 300; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+  }
+
+  .card-title { font-size: 22px; font-weight: 600; letter-spacing: -0.4px; margin-bottom: 4px; }
+  .card-sub { font-size: 13px; color: var(--muted2); margin-bottom: 28px; }
+
+  /* Demo account pills */
+  .demo-accounts {
+    display: flex; gap: 8px; margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .demo-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 7px 12px;
+    cursor: pointer; font-size: 12px; font-family: var(--mono);
+    color: var(--muted2); transition: all 0.15s;
+    flex: 1; min-width: 120px;
+  }
+  .demo-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .demo-pill .dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  }
+  .demo-pill.student .dot { background: var(--green); }
+  .demo-pill.mentor .dot { background: var(--accent); }
+
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; color: var(--muted); font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: var(--muted2); margin-bottom: 6px; letter-spacing: 0.3px;
+  }
+  .field input {
+    width: 100%; background: var(--bg); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 11px 14px;
+    color: var(--text); font-family: var(--mono); font-size: 14px;
+    outline: none; transition: border-color 0.15s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .field input::placeholder { color: var(--muted); }
+
+  .role-toggle {
+    display: flex; gap: 6px; margin-bottom: 20px;
+  }
+  .role-btn {
+    flex: 1; padding: 9px; border-radius: 8px;
+    border: 1px solid var(--border2); background: var(--bg);
+    color: var(--muted2); font-family: var(--sans); font-size: 13px;
+    font-weight: 500; cursor: pointer; transition: all 0.15s;
+  }
+  .role-btn.active {
+    background: var(--accent-dim); border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn {
+    width: 100%; padding: 12px; border-radius: 10px;
+    border: none; background: var(--accent);
+    color: #fff; font-family: var(--sans); font-size: 14px;
+    font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .btn:hover { opacity: 0.9; }
+
+  .error {
+    background: rgba(240,82,82,0.1); border: 1px solid rgba(240,82,82,0.3);
+    border-radius: 8px; padding: 10px 14px; font-size: 13px;
+    color: var(--red); margin-bottom: 14px; display: none;
+  }
+
+  .footer {
+    text-align: center; margin-top: 24px;
+    font-size: 12px; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="wordmark">
+    <div class="wordmark-icon">
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="9" cy="9" r="3" fill="white"/>
+        <circle cx="9" cy="9" r="6" stroke="white" stroke-width="1.5" fill="none" opacity="0.5"/>
+        <circle cx="9" cy="9" r="8.5" stroke="white" stroke-width="0.8" fill="none" opacity="0.25"/>
+      </svg>
+    </div>
+    <div class="wordmark-text">Sentinel<span>Mind</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Sign in</div>
+    <div class="card-sub">Early detection system for student wellbeing</div>
+
+    <div class="demo-accounts">
+      <div class="demo-pill student" onclick="fillDemo('student')">
+        <span class="dot"></span>
+        student / student123
+      </div>
+      <div class="demo-pill mentor" onclick="fillDemo('mentor')">
+        <span class="dot"></span>
+        mentor / mentor123
+      </div>
+    </div>
+
+    <div class="divider">or enter manually</div>
+
+    <div class="role-toggle">
+      <button class="role-btn active" id="btn-student" onclick="setRole('student')">Student</button>
+      <button class="role-btn" id="btn-mentor" onclick="setRole('mentor')">Mentor</button>
+    </div>
+
+    <div class="field">
+      <label>USERNAME</label>
+      <input type="text" id="username" placeholder="your username" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>PASSWORD</label>
+      <input type="password" id="password" placeholder="••••••••">
+    </div>
+
+    <div class="error" id="error">Incorrect username or password.</div>
+
+    <button class="btn" onclick="login()">Sign in →</button>
+  </div>
+
+  <div class="footer">SentinelMind · PES University · Hackathon Build</div>
+</div>
+
+<script>
+const ACCOUNTS = {
+  student: { pass: 'student123', role: 'student', redirect: 'student.html' },
+  mentor:  { pass: 'mentor123',  role: 'mentor',  redirect: 'mentor.html'  },
+};
+
+let selectedRole = 'student';
+
+function setRole(r) {
+  selectedRole = r;
+  document.getElementById('btn-student').className = 'role-btn' + (r === 'student' ? ' active' : '');
+  document.getElementById('btn-mentor').className  = 'role-btn' + (r === 'mentor'  ? ' active' : '');
+}
+
+function fillDemo(role) {
+  setRole(role);
+  document.getElementById('username').value = role;
+  document.getElementById('password').value = role === 'student' ? 'student123' : 'mentor123';
+}
+
+function login() {
+  const u = document.getElementById('username').value.trim().toLowerCase();
+  const p = document.getElementById('password').value;
+  const err = document.getElementById('error');
+  const acc = ACCOUNTS[u];
+  if (acc && acc.pass === p) {
+    sessionStorage.setItem('sm_role', acc.role);
+    sessionStorage.setItem('sm_user', u);
+    window.location.href = acc.redirect;
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+</script>
+</body>
+</html>
